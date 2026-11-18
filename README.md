@@ -41,6 +41,13 @@ A more detailed server tutorial is available on [our wiki](https://github.com/ca
 
 Official images are now availabe on [Docker Hub](https://hub.docker.com/r/alexandercurl/cod4x-server)
 
+Images are available on `amd64` and `arm64` architectures, `arm64` is still experimental, and expect bugs.
+`arm64` architecture is utilising [FEX-Emu](https://github.com/FEX-Emu/FEX)
+
+You can use the `latest` tag, which has been built every commit on this repository, or you can use a tagged release, which format is `YYYY-MM` (e.g `2026-11`)
+
+Make sure you give `777` permissions to `main` and `zone` (and `home`) folders, so the container can write to it properly.
+
 Setting up with `docker compose` example config, also can be found in the repository:
 ```
 services:
@@ -59,6 +66,7 @@ services:
       - "./mods:/home/user/cod4/mods"
       - "./plugins:/home/user/cod4/plugins"
       - "./usermaps:/home/user/cod4/usermaps"
+      - "./home:/home/user/.callofduty4" # If you want your games_mp.log to be readable
   restart: unless-stopped
 ```
 
