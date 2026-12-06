@@ -181,4 +181,4 @@ Example (start parameters):
 ### gsclib support
 - `MAX_SCRIPTFUNCTIONS` raised to `256` in `src/plugin_handler.h`
 - gsclib API added (`src/gsclib.cpp`, `src/gsclib.hpp`, `src/asmsource/_gsclib.asm`)
-- Build gsclib from [Iswenzz/gsclib](https://github.com/Iswenzz/gsclib), put the binary in the server `plugins` folder and add `loadplugin gsclib` to `server.cfg`
+- The gsclib plugin itself is **not** included in this repo – it has its own repository: [Iswenzz/gsclib](https://github.com/Iswenzz/gsclib). Build it there, put the binary in the server `plugins` folder and add `loadplugin gsclib` to `server.cfg`
