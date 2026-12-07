@@ -4909,10 +4909,7 @@ void SV_SpawnServer(const char *mapname)
   SV_GenerateServerId(qtrue); //Long restart
 
   sv.state = SS_LOADING;
-  if ( !useFastFile->boolean )
-  {
-    Com_LoadSoundAliases(bspfilename, "all_mp", 2u);
-  }
+  Com_LoadSoundAliases(bspfilename, "all_mp", 2u);
 
 
 
