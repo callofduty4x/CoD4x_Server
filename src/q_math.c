@@ -578,7 +578,7 @@ double __cdecl Vec2NormalizeTo(const float *v, float *out)
   {
     length = 1.0;
   }
-  Vec2Scale(v, length, out);
+  Vec2Scale(v, 1.0f / length, out);
   return length;
 }
 
