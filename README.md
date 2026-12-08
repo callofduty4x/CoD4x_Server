@@ -155,3 +155,30 @@ These conditions have been established to keep user created content open to ever
 
 ## Everything else
 Please check out the [forums](https://cod4x.ovh) and [our wiki](https://github.com/callofduty4x/CoD4x_Server/wiki).
+
+---
+
+## ProGameCro changes
+
+### Separate auth token for a second master server
+CoD4x normally sends the same `sv_authtoken` to every master server. This build adds two cvars so a second master can get its own token:
+
+| Cvar | Default | Description |
+|---|---|---|
+| `sv_authtoken2` | *(empty)* | Token sent only to the master set in `sv_authtoken2_master` |
+| `sv_authtoken2_master` | `ms.cod4x.org` | Master server that receives `sv_authtoken2` |
+
+All other masters still get `sv_authtoken`.
+
+Example (start parameters):
+
+    +set sv_masterservers "ms.cod4x.org;cod4master.cod4x.ovh"
+    +set sv_authtoken "COD4X_OVH_TOKEN"
+    +set sv_authtoken2 "YOUR_MASTER_TOKEN"
+
+> Master servers in `sv_masterservers` must be separated with `;` (not a space).
+
+### gsclib support
+- `MAX_SCRIPTFUNCTIONS` raised to `256` in `src/plugin_handler.h`
+- gsclib API added (`src/gsclib.cpp`, `src/gsclib.hpp`, `src/asmsource/_gsclib.asm`)
+- The gsclib plugin itself is **not** included in this repo – it has its own repository: [Iswenzz/gsclib](https://github.com/Iswenzz/gsclib). Build it there, put the binary in the server `plugins` folder and add `loadplugin gsclib` to `server.cfg`
