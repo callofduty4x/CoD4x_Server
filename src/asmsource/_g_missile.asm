@@ -354,7 +354,7 @@ JavelinRotateDir_40:
 	movss xmm0, dword [_float_1_00000000]
 	movss xmm3, dword [ebp-0x80]
 	addss xmm3, xmm0
-	mulss xmm3, [missile_frametime]
+	mulss xmm3, [_float__0_50000000]
 	addss xmm0, xmm3
 	mulss xmm0, [_float_180_00000000]
 	movss [ebp-0x80], xmm0
@@ -6248,6 +6248,7 @@ _float_180_00000000:		dd 0x43340000	; 180
 _float_0_25000000:		dd 0x3e800000	; 0.25
 _float_1_00000000:		dd 0x3f800000	; 1
 _float_0_05000000:		dd 0x3c888889	; 0.0166667
+_float__0_50000000:		dd 0xbf000000	; -0.5
 _float_100_00000000:		dd 0x42c80000	; 100
 _float__2_00000000:		dd 0xc0000000	; -2
 _float_0_69999999:		dd 0x3f333333	; 0.7
