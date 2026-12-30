@@ -7,66 +7,132 @@ on:
   pull_request:
     branches:
       - master
+  workflow_dispatch:
     
 jobs:
   linux:
-    name: Linux
-    runs-on: ubuntu-26.04
-    
+    name: Linux i686
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: write
+
     steps:
     - name: Checkout code
-      uses: actions/checkout@v2
+      uses: actions/checkout@v4
       with:
         fetch-depth: 0
-      
-    - name: Set up needed libs
-      run: | 
-        sudo apt-get update
-        sudo apt-get install g++-multilib gcc-multilib 
-        sudo dpkg --add-architecture i386 
-        sudo apt-get update
-        sudo apt-get install nasm:i386
-        
-    - name: Build server
-      run: make
-      
+
     - name: Check version difference
-      if: ${{ !github.head_ref }}
-      run: |       
-        ver=$(grep '\#define SYS_COMMONVERSION' src/version/version.c | cut -d' ' -f3)
-        git checkout HEAD~1 src/version/version.c
-        ver_last=$(grep '\#define SYS_COMMONVERSION' src/version/version.c | cut -d' ' -f3)
-        if [[ $ver != $ver_last ]]; then
-            echo "publish_tag=${ver}" >> $GITHUB_ENV
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+      shell: bash
+      run: |
+        current=$(awk '$2 == "SYS_COMMONVERSION" {print $3; exit}' src/version/version.c)
+        previous=$(git show HEAD^:src/version/version.c | awk '$2 == "SYS_COMMONVERSION" {print $3; exit}')
+
+        if [[ -n "$current" && "$current" != "$previous" ]]; then
+          echo "publish_tag=$current" >> "$GITHUB_ENV"
+          echo "Version changed: $previous -> $current"
         fi
-        
-    - name: Build plugins
-      if: ${{ env.publish_tag }}
-      run: make plugins
-      
-    - name: Pack plugins
-      if: ${{ env.publish_tag }}
-      run: | 
+
+    - name: Build manylinux image
+      run: |
+        docker build \
+          --network=host \
+          -f .github/docker/manylinux-i686.Dockerfile \
+          -t cod4x-manylinux-i686 \
+          .
+
+    - name: Build server and plugins
+      env:
+        BUILD_PLUGINS: ${{ env.publish_tag != '' }}
+      shell: bash
+      run: |
+        docker run --rm \
+          -e BUILD_PLUGINS="$BUILD_PLUGINS" \
+          -v "$GITHUB_WORKSPACE:/workspace" \
+          -w /workspace \
+          cod4x-manylinux-i686 \
+          /bin/bash -euo pipefail -c '
+
+            echo "=== Toolchain ==="
+            gcc --version
+            g++ --version
+            nasm -v
+
+            echo "=== Target architecture ==="
+            gcc -dumpmachine
+            g++ -dumpmachine
+
+            echo "=== Building server ==="
+            make -j "$(nproc)"
+
+            if [[ "$BUILD_PLUGINS" == "true" ]]; then
+              echo "=== Building plugins ==="
+              make plugins
+            fi
+
+            echo "=== Preparing release files ==="
+
+            mkdir -p dist
+
+            install -m 755 bin/cod4x18_dedrun dist/cod4x18_dedrun
+
+            # Find the exact libstdc++ used by the executable.
+            stdlibcxx=$(ldd bin/cod4x18_dedrun | awk '\''$1 == "libstdc++.so.6" && $2 == "=>" {print $3; exit}'\'')
+
+            if [[ -z "$stdlibcxx" || ! -f "$stdlibcxx" ]]; then
+              echo "ERROR: Could not locate libstdc++.so.6"
+              ldd bin/cod4x18_dedrun
+              exit 1
+            fi
+
+            echo "Using libstdc++: $stdlibcxx"
+
+            cp -L "$stdlibcxx" dist/libstdc++.so.6
+          '
+
+        # Docker runs as root; restore ownership for subsequent host steps.
+        sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
+
+    - name: Package Linux executable
+      run: |
+        tar -C dist -czf cod4x18_linux_i686.tar.gz cod4x18_dedrun libstdc++.so.6
+
+    - name: Package plugins
+      if: env.publish_tag != ''
+      run: |
+        rm -rf plugins/plugins
+        mkdir -p plugins/plugins
+
+        cp plugins/screenshotsender/nehoscreenshotuploader.so plugins/plugins/
+        cp plugins/censor/censor.so plugins/plugins/
+        cp plugins/cod4x_b3hide/b3hide.so plugins/plugins/
+        cp plugins/simplebanlist/simplebanlist.so plugins/plugins/
+        cp plugins/pchat/pchat.so plugins/plugins/
+        cp plugins/sourcebansplugin/sourcebansplugin.so plugins/plugins/
+        cp plugins/warn/warn.so plugins/plugins/
+        cp plugins/legacybanlist/legacybanlist.so plugins/plugins/
+
         cd plugins
-        mkdir plugins
-        cp screenshotsender/nehoscreenshotuploader.so plugins/
-        cp censor/censor.so plugins/
-        cp cod4x_b3hide/b3hide.so plugins/
-        cp simplebanlist/simplebanlist.so plugins/
-        cp pchat/pchat.so plugins/
-        cp sourcebansplugin/sourcebansplugin.so plugins/
-        cp warn/warn.so plugins/
-        cp legacybanlist/legacybanlist.so plugins/
         7z a plugins_linux.zip plugins/*
-        cd ../
+
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: linux-i686
+        path: |
+          cod4x18_linux_i686.tar.gz
+          plugins/plugins_linux.zip
+        if-no-files-found: error
 
     - name: Publish release
-      if: ${{ env.publish_tag }}
+      if: env.publish_tag != ''
       uses: ncipollo/release-action@v1
       with:
         allowUpdates: true
         tag: ${{ env.publish_tag }}
-        artifacts: "bin/cod4x18_dedrun,plugins/plugins_linux.zip"
+        artifacts: "cod4x18_linux_i686.tar.gz,plugins/plugins_linux.zip"
         token: ${{ secrets.GITHUB_TOKEN }}
       
   windows:
