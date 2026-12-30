@@ -136,6 +136,8 @@ cvar_t* sv_updatebackendname;
 cvar_t* sv_legacymode;
 cvar_t* sv_steamgroup;
 cvar_t* sv_authtoken;
+cvar_t* sv_authtoken2;
+cvar_t* sv_authtoken2_master;
 cvar_t* sv_disableChat;
 cvar_t* sv_maxDownloadRate;
 
@@ -2416,7 +2418,10 @@ void SV_CreateAndSendMasterheartbeatMessage(const char* message, masterserver_t*
 
     if(masrv->needticket){
 
-        Q_strncpyz(opts->token, sv_authtoken->string, sizeof(opts->token));
+        if(sv_authtoken2 && sv_authtoken2->string[0] && !Q_stricmp(masrv->name, sv_authtoken2_master->string))
+            Q_strncpyz(opts->token, sv_authtoken2->string, sizeof(opts->token));
+        else
+            Q_strncpyz(opts->token, sv_authtoken->string, sizeof(opts->token));
 
 
         if(opts->token[0] == 0)
@@ -3128,6 +3133,8 @@ void SV_InitCvarsOnce(void){
     sv_shownet = Cvar_RegisterInt("sv_shownet", -1, -1, 63, 0, "Enable network debugging for a client");
     sv_updatebackendname = Cvar_RegisterString("sv_updatebackendname", UPDATE_PROXYSERVER_NAME, CVAR_ARCHIVE, "Hostname for the used clientupdatebackend");
     sv_legacymode = Cvar_RegisterBool("sv_legacyguidmode", qfalse, CVAR_ARCHIVE, "outputs pbguid on status command and games_mp.log");
+    sv_authtoken2 = Cvar_RegisterString("sv_authtoken2", "", 0, "Token for the master in sv_authtoken2_master");
+    sv_authtoken2_master = Cvar_RegisterString("sv_authtoken2_master", "ms.cod4x.org", 0, "Master server that gets sv_authtoken2");
     sv_authtoken = Cvar_RegisterString("sv_authtoken", "", 0, "Token to register on masterserver. You can get it from http://cod4master.cod4x.ovh");
     sv_disableChat = Cvar_RegisterBool("sv_disablechat", qfalse, CVAR_ARCHIVE, "Disable chat messages from clients");
 }
