@@ -35,11 +35,6 @@ jobs:
           echo "Version changed: $previous -> $current"
         fi
 
-    - name: Configure DNS
-      run: |
-        echo '{"dns": ["8.8.8.8", "1.1.1.1"]}' | sudo tee /etc/docker/daemon.json
-        sudo systemctl restart docker
-
     - name: Build manylinux image
       run: |
         docker build \
