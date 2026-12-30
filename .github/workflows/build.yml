@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - master
+  workflow_dispatch:
     
 jobs:
   linux:
@@ -23,7 +24,7 @@ jobs:
         fetch-depth: 0
 
     - name: Check version difference
-      if: github.event_name == 'push'
+      if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
       shell: bash
       run: |
         current=$(awk '$2 == "SYS_COMMONVERSION" {print $3; exit}' src/version/version.c)
