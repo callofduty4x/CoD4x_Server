@@ -12,7 +12,7 @@ on:
 jobs:
   linux:
     name: Linux i686
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
 
     permissions:
       contents: write
@@ -96,7 +96,7 @@ jobs:
         sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE"
 
     - name: Package Linux executable
-      run: /
+      run: |
         tar -C dist -czf cod4x18_linux_i686.tar.gz cod4x18_dedrun libstdc++.so.6
 
     - name: Package plugins
