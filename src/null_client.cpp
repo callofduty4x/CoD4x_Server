@@ -234,11 +234,6 @@ FxEffectDef *__cdecl FX_Register(const char *name)
     return NULL;
 }
 
-snd_alias_list_t* __cdecl Com_FindSoundAlias(const char *name)
-{
-    return NULL;
-}
-
 void __cdecl CG_DebugLine(const float *start, const float *end, const float *color, int depthTest, int duration)
 {
     CL_AddDebugLine(start, end, color, depthTest, duration);
@@ -287,21 +282,6 @@ void __cdecl CG_TraceCapsule(struct trace_s *results, const float *start, const 
 const char* SND_GetEntChannelName(int index)
 {
     return "server";
-}
-
-void __cdecl Com_UnloadSoundAliases(snd_alias_system_t type)
-{
-
-}
-void Com_LoadSoundAliases()
-{
-
-}
-
-
-XAssetHeader* Com_TryFindSoundAlias(const char* name)
-{
-    return (XAssetHeader*)-1;
 }
 
 void SND_AddPhysicsSound(snd_alias_list_t *a1, float *a2)
